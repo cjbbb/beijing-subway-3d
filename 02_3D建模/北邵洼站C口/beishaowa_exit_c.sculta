@@ -1,0 +1,1024 @@
+# ==============================================================================
+# 北京地铁 昌平线 · 北邵洼站 C出入口 (Beijing Subway Beishaowa Station Exit C)
+# Parametric Architectural 3D Model in Sculta-Pipe (Z-up, Units: meters)
+# ==============================================================================
+# Coordinate convention:
+#   -Y : Front entrance facade (facing viewer in front view)
+#   +Y : Pavilion depth (going back along stairwell & escalator)
+#   -X : Left side (Pier with "C" sign, staircase, red-white safety barrier)
+#   +X : Right side (Pier with info/safety signs, dome camera, escalator, ginkgo)
+#   +Z : Vertical elevation (Z = 0.00 is plaza pavement level)
+# ==============================================================================
+
+units("m")
+
+# --- Core Architectural Dimensions ---
+W_TOTAL      = 6.20   # Total front portal width
+PIER_W       = 0.86   # Width of left & right aluminum portal piers
+OPEN_W       = W_TOTAL - 2 * PIER_W  # 4.48m clear entrance opening
+DEPTH        = 13.40  # Total pavilion length along +Y (Y=0 to Y=13.40)
+PLINTH_H     = 0.24   # Two granite steps (2 x 0.12m)
+H_OPEN       = 2.68   # Clear entrance opening height above plinth (Z=2.92)
+H_ROOF_BOT   = 3.48   # Underside of roof slab
+H_ROOF_TOP   = 3.88   # Top of main roof slab
+PARAPET_H    = 0.12   # Perimeter parapet coping height (top at Z=4.00)
+CANOPY_OUT   = 1.42   # Front canopy cantilever projection (-Y)
+CANOPY_OVER  = 0.16   # Left/right canopy overhang beyond portal piers
+
+# --- Helper Functions for Repeated Architectural Elements ---
+def subway_logo(r=0.22, depth=0.03) = (cyl(r, depth, segs=32, axis=y) | cut(cyl(r * 0.72, depth + 0.02, segs=32, axis=y)) | add(box(r * 0.65, depth, r * 0.22), at=(r * 0.28, 0, 0)) | add(box(r * 0.22, depth, r * 0.90), at=(-r * 0.18, 0, 0)) | add(box(r * 0.48, depth, r * 0.18), at=(0.02, 0, r * 0.34)) | add(box(r * 0.48, depth, r * 0.18), at=(0.02, 0, -r * 0.34)))
+
+def bar_panel(w, d, h) = box(w, d, h)
+
+# ==============================================================================
+# 1. SITE PLAZA, STEPPED GRANITE PLINTH & TACTILE PAVING (盲道)
+# ==============================================================================
+# Clean architectural diorama base slab
+site_plaza = (
+  box(14.0, 19.6, 0.36)
+  | align_z0(-0.36)
+  | move(0.6, 5.8, 0)
+  | cut(box(4.60, 9.60, 0.50), at=(0.0, 7.60, -0.10))
+  | mat("asphalt_plaza", color=(0.30, 0.32, 0.35), roughness=0.92, metallic=0.02)
+  | group("site")
+)
+
+# Concrete underground stairwell pit enclosure (visible through entrance & glass)
+pit_left = (
+  box(0.24, 9.80, 2.35)
+  | align_z0(-2.70)
+  | move(-2.42, 7.60, 0)
+  | mat("pit_concrete", color=(0.42, 0.44, 0.47), roughness=0.88)
+  | group("site")
+)
+pit_right = (
+  box(0.24, 9.80, 2.35)
+  | align_z0(-2.70)
+  | move(2.42, 7.60, 0)
+  | mat("pit_concrete", color=(0.42, 0.44, 0.47), roughness=0.88)
+  | group("site")
+)
+pit_back = (
+  box(5.08, 0.24, 2.35)
+  | align_z0(-2.70)
+  | move(0.0, 12.60, 0)
+  | mat("pit_concrete", color=(0.42, 0.44, 0.47), roughness=0.88)
+  | group("site")
+)
+pit_front = (
+  box(5.08, 0.24, 2.35)
+  | align_z0(-2.70)
+  | move(0.0, 2.68, 0)
+  | mat("pit_concrete", color=(0.38, 0.40, 0.43), roughness=0.88)
+  | group("site")
+)
+pit_floor = (
+  box(5.08, 10.16, 0.22)
+  | align_z0(-2.92)
+  | move(0.0, 7.64, 0)
+  | mat("pit_floor", color=(0.28, 0.30, 0.33), roughness=0.90)
+  | group("site")
+)
+
+# Step 1 (lower granite step wrapping front & sides)
+plinth_step1 = (
+  box(W_TOTAL + 1.10, DEPTH + 2.30, 0.12)
+  | align_z0(0.0)
+  | move(0.0, DEPTH * 0.5 - 0.85, 0)
+  | cut(box(4.60, 9.60, 0.24), at=(0.0, 7.60, 0.06))
+  | mat("granite_light", color=(0.68, 0.70, 0.72), roughness=0.72, metallic=0.05)
+  | group("site")
+)
+
+# Step 2 (upper granite platform & entrance landing)
+plinth_step2 = (
+  box(W_TOTAL + 0.44, DEPTH + 1.50, 0.12)
+  | align_z0(0.12)
+  | move(0.0, DEPTH * 0.5 - 0.50, 0)
+  | cut(box(4.60, 9.60, 0.24), at=(0.0, 7.60, 0.18))
+  | mat("granite_top", color=(0.74, 0.75, 0.77), roughness=0.68, metallic=0.05)
+  | group("site")
+)
+
+# Tactile warning paving strip along front top edge of plinth (提示盲道)
+tactile_front_bar = (
+  box(OPEN_W + 0.60, 0.32, 0.014)
+  | align_z0(PLINTH_H)
+  | move(0.0, -0.96, 0)
+  | mat("tactile_grey_yellow", color=(0.82, 0.76, 0.42), roughness=0.78)
+  | group("site")
+)
+
+# Tactile guiding strip leading from steps into entrance (行进盲道)
+tactile_guide_in = (
+  box(0.32, 3.60, 0.014)
+  | align_z0(PLINTH_H)
+  | move(-0.35, 1.00, 0)
+  | mat("tactile_grey_yellow", color=(0.82, 0.76, 0.42), roughness=0.78)
+  | group("site")
+)
+
+# ==============================================================================
+# 2. FRONT ALUMINUM PORTAL PIERS, LINTEL & CANTILEVERED CANOPY
+# ==============================================================================
+# Dark granite / metal kickplates at base of front piers
+pier_kick_l = (
+  box(PIER_W + 0.02, 0.96, 0.26)
+  | align_z0(PLINTH_H)
+  | move(-(OPEN_W * 0.5 + PIER_W * 0.5), 0.48, 0)
+  | mat("granite_dark", color=(0.18, 0.20, 0.23), roughness=0.55, metallic=0.12)
+  | group("structure")
+)
+pier_kick_r = (
+  box(PIER_W + 0.02, 0.96, 0.26)
+  | align_z0(PLINTH_H)
+  | move((OPEN_W * 0.5 + PIER_W * 0.5), 0.48, 0)
+  | mat("granite_dark", color=(0.18, 0.20, 0.23), roughness=0.55, metallic=0.12)
+  | group("structure")
+)
+
+# Main Left & Right Silver Aluminum Portal Piers (with crisp horizontal panel reveal grooves)
+_pier_h = H_ROOF_BOT - (PLINTH_H + 0.26)  # 2.98m
+_pier_core = (
+  box(PIER_W, 0.94, _pier_h)
+  | align_z0(PLINTH_H + 0.26)
+  | cut(box(PIER_W + 0.04, 0.03, 0.018), at=(0, -0.47, 1.35))
+  | cut(box(PIER_W + 0.04, 0.03, 0.018), at=(0, -0.47, 2.30))
+  | cut(box(PIER_W + 0.04, 0.03, 0.018), at=(0, -0.47, 3.10))
+  | mat("aluminum_silver", color=(0.75, 0.77, 0.80), metallic=0.52, roughness=0.34)
+)
+
+pier_left = _pier_core | move(-(OPEN_W * 0.5 + PIER_W * 0.5), 0.48, 0) | group("structure")
+pier_right = _pier_core | move((OPEN_W * 0.5 + PIER_W * 0.5), 0.48, 0) | group("structure")
+
+# Recessed vertical dark shadow-gap trim strips between piers and glass curtain wall
+reveal_trim_l = (
+  box(0.06, 0.10, H_ROOF_BOT - PLINTH_H)
+  | align_z0(PLINTH_H)
+  | move(-(W_TOTAL * 0.5 - 0.03), 0.98, 0)
+  | mat("mullion_dark", color=(0.16, 0.18, 0.21), metallic=0.60, roughness=0.38)
+  | group("structure")
+)
+reveal_trim_r = (
+  box(0.06, 0.10, H_ROOF_BOT - PLINTH_H)
+  | align_z0(PLINTH_H)
+  | move((W_TOTAL * 0.5 - 0.03), 0.98, 0)
+  | mat("mullion_dark", color=(0.16, 0.18, 0.21), metallic=0.60, roughness=0.38)
+  | group("structure")
+)
+
+# Entrance Lintel / Header Beam spanning between piers above the doorway
+front_lintel = (
+  box(OPEN_W + 0.04, 0.80, H_ROOF_BOT - (PLINTH_H + H_OPEN))
+  | align_z0(PLINTH_H + H_OPEN)
+  | move(0.0, 0.52, 0)
+  | mat("aluminum_silver", color=(0.75, 0.77, 0.80), metallic=0.52, roughness=0.34)
+  | group("structure")
+)
+
+# Inner aluminum portal jambs (dark metallic door frame lining)
+jamb_l = (
+  box(0.07, 0.84, H_OPEN)
+  | align_z0(PLINTH_H)
+  | move(-(OPEN_W * 0.5 - 0.035), 0.50, 0)
+  | mat("mullion_dark", color=(0.16, 0.18, 0.21), metallic=0.60, roughness=0.38)
+  | group("structure")
+)
+jamb_r = (
+  box(0.07, 0.84, H_OPEN)
+  | align_z0(PLINTH_H)
+  | move((OPEN_W * 0.5 - 0.035), 0.50, 0)
+  | mat("mullion_dark", color=(0.16, 0.18, 0.21), metallic=0.60, roughness=0.38)
+  | group("structure")
+)
+jamb_top = (
+  box(OPEN_W, 0.84, 0.07)
+  | align_z0(PLINTH_H + H_OPEN - 0.07)
+  | move(0.0, 0.50, 0)
+  | mat("mullion_dark", color=(0.16, 0.18, 0.21), metallic=0.60, roughness=0.38)
+  | group("structure")
+)
+
+# Cantilevered Front Canopy (signature sloped/chamfered silver aluminum fascia!)
+# Extruded in X from a 2D Y-Z profile (cantilevered forward to Y = -CANOPY_OUT)
+_canopy_w = W_TOTAL + 2 * CANOPY_OVER  # 6.52m
+_canopy_profile = [
+  (-CANOPY_OUT + 0.10, H_ROOF_BOT - 0.02),   # front soffit nose
+  (0.06, H_ROOF_BOT - 0.02),                 # rear soffit meeting portal
+  (0.06, H_ROOF_TOP + 0.02),                 # top back
+  (-CANOPY_OUT - 0.04, H_ROOF_TOP + 0.02),   # slightly canted top front edge
+]
+canopy_main = (
+  extrude2d(_canopy_profile, -_canopy_w * 0.5, _canopy_w * 0.5)
+  | rot(90, 0, 90)
+  | mat("aluminum_canopy", color=(0.79, 0.81, 0.83), metallic=0.55, roughness=0.30)
+  | group("structure")
+)
+
+# Vertical dark shadow-seam grooves across the front canopy fascia (6 aluminum panel segments)
+_seam_xs = [-2.18, -1.09, 0.0, 1.09, 2.18]
+_seam_bar = (
+  box(0.022, 0.03, H_ROOF_TOP - H_ROOF_BOT + 0.04)
+  | rot(18, 0, 0)
+  | mat("mullion_dark", color=(0.14, 0.16, 0.18), metallic=0.4, roughness=0.5)
+)
+canopy_seams = inst(
+  _seam_bar,
+  at=[(x, -CANOPY_OUT + 0.03, (H_ROOF_BOT + H_ROOF_TOP) * 0.5) for x in _seam_xs],
+  group="structure",
+  name="canopy_seam"
+)
+
+# Recessed glowing canopy soffit downlights (4 LED fixtures under the canopy)
+_downlight_proto = (
+  cyl(0.075, 0.025, segs=20, axis=z)
+  | mat("led_warm", color=(1.0, 0.97, 0.90), emissive=(0.95, 0.90, 0.78), roughness=0.2)
+)
+canopy_downlights = inst(
+  _downlight_proto,
+  at=[(x, -0.72, H_ROOF_BOT - 0.025) for x in [-2.10, -0.70, 0.70, 2.10]],
+  group="structure",
+  name="canopy_downlight"
+)
+
+# Main Roof Slab & Perimeter Aluminum Parapet Coping
+roof_slab = (
+  box(W_TOTAL + 0.16, DEPTH + 0.10, H_ROOF_TOP - H_ROOF_BOT)
+  | align_z0(H_ROOF_BOT)
+  | move(0.0, DEPTH * 0.5 + 0.05, 0)
+  | mat("aluminum_silver", color=(0.75, 0.77, 0.80), metallic=0.52, roughness=0.34)
+  | group("structure")
+)
+
+# Roof perimeter parapet frame (watertight hollow rectangle using extrude2d with hole!)
+_rw = W_TOTAL * 0.5 + 0.08
+_parapet_outer = [(-_rw, 0.0), (_rw, 0.0), (_rw, DEPTH + 0.10), (-_rw, DEPTH + 0.10)]
+_parapet_inner = [(-_rw + 0.24, 0.24), (_rw - 0.24, 0.24), (_rw - 0.24, DEPTH - 0.14), (-_rw + 0.24, DEPTH - 0.14)]
+roof_parapet = (
+  extrude2d(_parapet_outer, H_ROOF_TOP, H_ROOF_TOP + PARAPET_H, holes=[_parapet_inner])
+  | mat("aluminum_canopy", color=(0.78, 0.80, 0.82), metallic=0.55, roughness=0.32)
+  | group("structure")
+)
+
+# Dark waterproof roof membrane inside parapet + rooftop details (hatch & drainage)
+roof_membrane = (
+  box(W_TOTAL - 0.34, DEPTH - 0.40, 0.04)
+  | align_z0(H_ROOF_TOP)
+  | move(0.0, DEPTH * 0.5 + 0.05, 0)
+  | mat("roof_membrane", color=(0.24, 0.26, 0.29), roughness=0.88)
+  | group("structure")
+)
+roof_hatch_curb = (
+  box(1.10, 1.10, 0.14)
+  | align_z0(H_ROOF_TOP + 0.04)
+  | move(-1.45, 10.60, 0)
+  | mat("aluminum_silver", color=(0.70, 0.72, 0.75), metallic=0.55, roughness=0.38)
+  | group("structure")
+)
+roof_hatch_lid = (
+  box(1.18, 1.18, 0.05)
+  | align_z0(H_ROOF_TOP + 0.18)
+  | move(-1.45, 10.60, 0)
+  | mat("aluminum_canopy", color=(0.80, 0.82, 0.85), metallic=0.60, roughness=0.30)
+  | group("structure")
+)
+# Rooftop aluminum roof-seam battens for realistic standing-seam / membrane rhythm
+_roof_batten = (
+  box(W_TOTAL - 0.50, 0.06, 0.03)
+  | align_z0(H_ROOF_TOP + 0.04)
+  | mat("mullion_dark", color=(0.20, 0.22, 0.25), metallic=0.5, roughness=0.45)
+)
+roof_battens = inst(
+  _roof_batten,
+  at=[(0.0, y, 0.0) for y in [2.2, 4.4, 6.6, 8.8, 11.0]],
+  group="structure",
+  name="roof_batten"
+)
+
+# Rear aluminum corner pilasters
+rear_pilaster_l = (
+  box(0.32, 0.32, H_ROOF_BOT - PLINTH_H)
+  | align_z0(PLINTH_H)
+  | move(-(W_TOTAL * 0.5 - 0.16), DEPTH - 0.16, 0)
+  | mat("aluminum_silver", color=(0.75, 0.77, 0.80), metallic=0.52, roughness=0.34)
+  | group("structure")
+)
+rear_pilaster_r = (
+  box(0.32, 0.32, H_ROOF_BOT - PLINTH_H)
+  | align_z0(PLINTH_H)
+  | move((W_TOTAL * 0.5 - 0.16), DEPTH - 0.16, 0)
+  | mat("aluminum_silver", color=(0.75, 0.77, 0.80), metallic=0.52, roughness=0.34)
+  | group("structure")
+)
+
+# Interior structural steel columns (visible behind glass curtain wall)
+_steel_col = (
+  box(0.14, 0.14, H_ROOF_BOT - PLINTH_H)
+  | align_z0(PLINTH_H)
+  | mat("steel_struct", color=(0.26, 0.29, 0.33), metallic=0.70, roughness=0.35)
+)
+_col_ys = [3.40, 6.40, 9.40, 12.10]
+interior_cols_l = inst(_steel_col, at=[(-2.72, y, 0.0) for y in _col_ys], group="structure", name="steel_col_l")
+interior_cols_r = inst(_steel_col, at=[(2.72, y, 0.0) for y in _col_ys], group="structure", name="steel_col_r")
+
+# Interior roof transverse steel beams
+_roof_beam = (
+  box(5.60, 0.14, 0.18)
+  | align_z0(H_ROOF_BOT - 0.18)
+  | mat("steel_struct", color=(0.26, 0.29, 0.33), metallic=0.70, roughness=0.35)
+)
+interior_beams = inst(_roof_beam, at=[(0.0, y, 0.0) for y in _col_ys], group="structure", name="roof_beam")
+
+# ==============================================================================
+# 3. SIDE & REAR GLASS CURTAIN WALLS (通透玻璃幕墙 + 深灰铝型材龙骨)
+# ==============================================================================
+_cw_y0 = 1.02
+_cw_y1 = DEPTH - 0.32
+_cw_len = _cw_y1 - _cw_y0  # 12.06m (8 bays x ~1.5075m)
+_cw_x = W_TOTAL * 0.5 - 0.08  # 3.02m
+_curb_h = 0.28
+
+# Low dark metal/granite base curb under left, right, and rear glass walls
+curb_right = (
+  box(0.16, _cw_len, _curb_h)
+  | align_z0(PLINTH_H)
+  | move(_cw_x, (_cw_y0 + _cw_y1) * 0.5, 0)
+  | mat("granite_dark", color=(0.18, 0.20, 0.23), roughness=0.55, metallic=0.12)
+  | group("curtain_wall")
+)
+curb_left = (
+  box(0.16, _cw_len, _curb_h)
+  | align_z0(PLINTH_H)
+  | move(-_cw_x, (_cw_y0 + _cw_y1) * 0.5, 0)
+  | mat("granite_dark", color=(0.18, 0.20, 0.23), roughness=0.55, metallic=0.12)
+  | group("curtain_wall")
+)
+curb_rear = (
+  box(W_TOTAL - 0.64, 0.16, _curb_h)
+  | align_z0(PLINTH_H)
+  | move(0.0, DEPTH - 0.16, 0)
+  | mat("granite_dark", color=(0.18, 0.20, 0.23), roughness=0.55, metallic=0.12)
+  | group("curtain_wall")
+)
+
+# Reflective architectural glass panes (right, left, rear)
+_glass_z0 = PLINTH_H + _curb_h
+_glass_h = H_ROOF_BOT - _glass_z0  # 2.96m
+
+glass_right = (
+  box(0.024, _cw_len - 0.04, _glass_h - 0.04)
+  | align_z0(_glass_z0 + 0.02)
+  | move(_cw_x, (_cw_y0 + _cw_y1) * 0.5, 0)
+  | mat("curtain_glass", color=(0.24, 0.34, 0.38, 0.42), alpha=0.42, transmission=0.62, roughness=0.07, metallic=0.18)
+  | group("curtain_wall")
+)
+glass_left = (
+  box(0.024, _cw_len - 0.04, _glass_h - 0.04)
+  | align_z0(_glass_z0 + 0.02)
+  | move(-_cw_x, (_cw_y0 + _cw_y1) * 0.5, 0)
+  | mat("curtain_glass", color=(0.24, 0.34, 0.38, 0.42), alpha=0.42, transmission=0.62, roughness=0.07, metallic=0.18)
+  | group("curtain_wall")
+)
+glass_rear = (
+  box(W_TOTAL - 0.68, 0.024, _glass_h - 0.04)
+  | align_z0(_glass_z0 + 0.02)
+  | move(0.0, DEPTH - 0.16, 0)
+  | mat("curtain_glass", color=(0.24, 0.34, 0.38, 0.42), alpha=0.42, transmission=0.62, roughness=0.07, metallic=0.18)
+  | group("curtain_wall")
+)
+
+# Vertical dark aluminum mullions along both side curtain walls (9 mullions -> 8 glass bays)
+_mullion_v = (
+  box(0.11, 0.065, _glass_h)
+  | align_z0(_glass_z0)
+  | mat("mullion_dark", color=(0.15, 0.17, 0.20), metallic=0.62, roughness=0.36)
+)
+_mullion_ys = [_cw_y0 + i * (_cw_len / 8.0) for i in range(9)]
+mullions_right = inst(_mullion_v, at=[(_cw_x, y, 0.0) for y in _mullion_ys], group="curtain_wall", name="mullion_r")
+mullions_left = inst(_mullion_v, at=[(-_cw_x, y, 0.0) for y in _mullion_ys], group="curtain_wall", name="mullion_l")
+
+# Horizontal transoms along side curtain walls (top, upper transom, mid rail, bottom sill)
+_transom_side = (
+  box(0.10, _cw_len, 0.06)
+  | mat("mullion_dark", color=(0.15, 0.17, 0.20), metallic=0.62, roughness=0.36)
+)
+_transom_zs = [_glass_z0 + 0.03, 1.55, 2.85, H_ROOF_BOT - 0.03]
+transoms_right = inst(_transom_side, at=[(_cw_x, (_cw_y0 + _cw_y1) * 0.5, z) for z in _transom_zs], group="curtain_wall", name="transom_r")
+transoms_left = inst(_transom_side, at=[(-_cw_x, (_cw_y0 + _cw_y1) * 0.5, z) for z in _transom_zs], group="curtain_wall", name="transom_l")
+
+# Rear wall vertical mullions & horizontal transoms (4 bays)
+_mullion_rear_v = (
+  box(0.065, 0.11, _glass_h)
+  | align_z0(_glass_z0)
+  | mat("mullion_dark", color=(0.15, 0.17, 0.20), metallic=0.62, roughness=0.36)
+)
+_rear_xs = [-1.40, 0.0, 1.40]
+mullions_rear = inst(_mullion_rear_v, at=[(x, DEPTH - 0.16, 0.0) for x in _rear_xs], group="curtain_wall", name="mullion_rear")
+
+_transom_rear = (
+  box(W_TOTAL - 0.64, 0.10, 0.06)
+  | mat("mullion_dark", color=(0.15, 0.17, 0.20), metallic=0.62, roughness=0.36)
+)
+transoms_rear = inst(_transom_rear, at=[(0.0, DEPTH - 0.16, z) for z in _transom_zs], group="curtain_wall", name="transom_rear")
+
+# ==============================================================================
+# 4. INTERIOR: DESCENDING STAIRCASE, ESCALATOR, RAILINGS & SAFETY BARRIER
+# ==============================================================================
+# Interior ceiling panel & recessed glowing linear LED strips
+interior_ceiling = (
+  box(W_TOTAL - 0.50, DEPTH - 1.10, 0.06)
+  | align_z0(H_ROOF_BOT - 0.12)
+  | move(0.0, DEPTH * 0.5 + 0.40, 0)
+  | mat("ceiling_light", color=(0.86, 0.87, 0.89), roughness=0.45, metallic=0.25)
+  | group("interior")
+)
+_led_strip = (
+  box(0.18, 2.20, 0.02)
+  | mat("led_white", color=(0.98, 0.99, 1.0), emissive=(0.92, 0.95, 1.0), roughness=0.2)
+)
+interior_lights = inst(
+  _led_strip,
+  at=[(-1.25, y, H_ROOF_BOT - 0.13) for y in [2.6, 5.8, 9.0, 11.6]] + [(1.25, y, H_ROOF_BOT - 0.13) for y in [2.6, 5.8, 9.0, 11.6]],
+  group="interior",
+  name="ceiling_led"
+)
+
+# --- Left Side: Descending Concrete/Granite Staircase (14 visible steps going down) ---
+_stair_step = (
+  box(2.15, 0.34, 0.16)
+  | mat("stair_granite", color=(0.66, 0.68, 0.70), roughness=0.72)
+)
+stair_steps = inst(
+  _stair_step,
+  at=[(-1.12, 3.00 + i * 0.32, PLINTH_H - 0.08 - i * 0.155) for i in range(14)],
+  group="interior",
+  name="stair_step"
+)
+# Staircase concrete stringer/underside slab
+stair_stringer = (
+  box(2.18, 5.40, 0.24)
+  | rot(-25.8, 0, 0)
+  | move(-1.12, 5.20, -0.98)
+  | mat("pit_concrete", color=(0.52, 0.54, 0.57), roughness=0.85)
+  | group("interior")
+)
+
+# --- Stainless Steel Tubular Guardrails (dividing staircase & escalator + side wall) ---
+_post_proto = (
+  cyl(0.022, 1.05, segs=12, axis=z)
+  | align_z0(PLINTH_H)
+  | mat("stainless_steel", color=(0.82, 0.84, 0.87), metallic=0.88, roughness=0.22)
+)
+guard_posts_mid = inst(
+  _post_proto,
+  at=[(0.08, y, 0.0) for y in [1.10, 2.10, 3.10]],
+  group="interior",
+  name="guard_post_mid"
+)
+# Horizontal top & mid stainless rails at landing
+guard_rail_top = (
+  cyl(0.026, 2.20, segs=14, axis=y)
+  | move(0.08, 2.10, PLINTH_H + 1.04)
+  | mat("stainless_steel", color=(0.82, 0.84, 0.87), metallic=0.88, roughness=0.22)
+  | group("interior")
+)
+guard_rail_mid = (
+  cyl(0.018, 2.20, segs=12, axis=y)
+  | move(0.08, 2.10, PLINTH_H + 0.58)
+  | mat("stainless_steel", color=(0.82, 0.84, 0.87), metallic=0.88, roughness=0.22)
+  | group("interior")
+)
+# Sloped stair handrail going down
+stair_handrail_r = (
+  cyl(0.025, 5.20, segs=14, axis=y)
+  | rot(-25.8, 0, 0)
+  | move(0.08, 5.35, 0.14)
+  | mat("stainless_steel", color=(0.82, 0.84, 0.87), metallic=0.88, roughness=0.22)
+  | group("interior")
+)
+stair_handrail_l = (
+  cyl(0.025, 5.20, segs=14, axis=y)
+  | rot(-25.8, 0, 0)
+  | move(-2.12, 5.35, 0.14)
+  | mat("stainless_steel", color=(0.82, 0.84, 0.87), metallic=0.88, roughness=0.22)
+  | group("interior")
+)
+
+# --- Iconic Red-and-White Striped Folding Safety Barrier (visible in left doorway!) ---
+_barrier_y = 0.82
+barrier_frame_l = (
+  box(0.05, 0.05, 1.02)
+  | align_z0(PLINTH_H)
+  | move(-2.02, _barrier_y, 0)
+  | mat("barrier_red", color=(0.76, 0.18, 0.16), roughness=0.45, metallic=0.3)
+  | group("interior")
+)
+barrier_frame_r = (
+  box(0.05, 0.05, 1.02)
+  | align_z0(PLINTH_H)
+  | move(-0.14, _barrier_y, 0)
+  | mat("barrier_red", color=(0.76, 0.18, 0.16), roughness=0.45, metallic=0.3)
+  | group("interior")
+)
+_slat_r = (
+  box(1.90, 0.035, 0.075)
+  | mat("barrier_red", color=(0.76, 0.18, 0.16), roughness=0.45, metallic=0.25)
+)
+_slat_w = (
+  box(1.90, 0.035, 0.075)
+  | mat("barrier_white", color=(0.94, 0.94, 0.93), roughness=0.45)
+)
+barrier_slats_red = inst(
+  _slat_r,
+  at=[(-1.08, _barrier_y, PLINTH_H + z) for z in [0.22, 0.50, 0.78, 0.96]],
+  group="interior",
+  name="barrier_red_slat"
+)
+barrier_slats_white = inst(
+  _slat_w,
+  at=[(-1.08, _barrier_y, PLINTH_H + z) for z in [0.36, 0.64]],
+  group="interior",
+  name="barrier_white_slat"
+)
+
+# --- Right Side: Full 3D Descending Escalator (自动扶梯) ---
+_esc_x = 1.18
+_esc_w = 1.38   # Total escalator width (1.0m step + side decks)
+
+# Brushed stainless steel top comb plate & landing deck
+esc_comb_plate = (
+  box(_esc_w, 1.40, 0.06)
+  | align_z0(PLINTH_H - 0.02)
+  | move(_esc_x, 2.30, 0)
+  | mat("stainless_brushed", color=(0.74, 0.77, 0.80), metallic=0.82, roughness=0.28)
+  | group("interior")
+)
+
+# Escalator inclined truss / metallic body sides (left & right skirt panels, cleanly inside pit)
+_esc_skirt = (
+  box(0.16, 5.10, 0.52)
+  | rot(-28.0, 0, 0)
+  | mat("stainless_brushed", color=(0.72, 0.75, 0.78), metallic=0.82, roughness=0.28)
+)
+esc_skirt_l = _esc_skirt | move(_esc_x - 0.61, 5.20, -0.88) | group("interior")
+esc_skirt_r = _esc_skirt | move(_esc_x + 0.61, 5.20, -0.88) | group("interior")
+
+# Escalator top horizontal side decks
+esc_deck_l = (
+  box(0.18, 1.55, 0.42)
+  | align_z0(PLINTH_H)
+  | move(_esc_x - 0.61, 2.35, 0)
+  | mat("stainless_brushed", color=(0.72, 0.75, 0.78), metallic=0.82, roughness=0.28)
+  | group("interior")
+)
+esc_deck_r = (
+  box(0.18, 1.55, 0.42)
+  | align_z0(PLINTH_H)
+  | move(_esc_x + 0.61, 2.35, 0)
+  | mat("stainless_brushed", color=(0.72, 0.75, 0.78), metallic=0.82, roughness=0.28)
+  | group("interior")
+)
+
+# Escalator glass balustrades (horizontal top section + inclined section)
+_bal_glass_top = (
+  box(0.025, 1.45, 0.64)
+  | align_z0(PLINTH_H + 0.40)
+  | mat("esc_glass", color=(0.68, 0.78, 0.82, 0.38), alpha=0.38, transmission=0.68, roughness=0.08)
+)
+esc_bal_top_l = _bal_glass_top | move(_esc_x - 0.61, 2.40, 0) | group("interior")
+esc_bal_top_r = _bal_glass_top | move(_esc_x + 0.61, 2.40, 0) | group("interior")
+
+_bal_glass_slope = (
+  box(0.025, 5.40, 0.64)
+  | rot(-28.0, 0, 0)
+  | mat("esc_glass", color=(0.68, 0.78, 0.82, 0.38), alpha=0.38, transmission=0.68, roughness=0.08)
+)
+esc_bal_slope_l = _bal_glass_slope | move(_esc_x - 0.61, 5.40, -0.35) | group("interior")
+esc_bal_slope_r = _bal_glass_slope | move(_esc_x + 0.61, 5.40, -0.35) | group("interior")
+
+# Black rubber moving handrails (top curved newel + horizontal + inclined run)
+# Build clean cylindrical curved newel ends (watertight cylinder ring half)
+_newel_end = (
+  cyl(0.32, 0.08, segs=24, axis=x)
+  | cut(cyl(0.24, 0.12, segs=24, axis=x))
+  | cut(box(0.16, 0.36, 0.72), at=(0, 0.18, 0))
+  | mat("rubber_black", color=(0.09, 0.10, 0.11), roughness=0.42, metallic=0.05)
+)
+esc_newel_l = _newel_end | move(_esc_x - 0.61, 1.74, PLINTH_H + 0.76) | group("interior")
+esc_newel_r = _newel_end | move(_esc_x + 0.61, 1.74, PLINTH_H + 0.76) | group("interior")
+
+_hr_top = (
+  box(0.08, 1.44, 0.065)
+  | mat("rubber_black", color=(0.09, 0.10, 0.11), roughness=0.42, metallic=0.05)
+)
+esc_hr_top_l = _hr_top | move(_esc_x - 0.61, 2.44, PLINTH_H + 1.05) | group("interior")
+esc_hr_top_r = _hr_top | move(_esc_x + 0.61, 2.44, PLINTH_H + 1.05) | group("interior")
+
+_hr_slope = (
+  box(0.08, 5.40, 0.065)
+  | rot(-28.0, 0, 0)
+  | mat("rubber_black", color=(0.09, 0.10, 0.11), roughness=0.42, metallic=0.05)
+)
+esc_hr_slope_l = _hr_slope | move(_esc_x - 0.61, 5.44, -0.02) | group("interior")
+esc_hr_slope_r = _hr_slope | move(_esc_x + 0.61, 5.44, -0.02) | group("interior")
+
+# Ribbed metallic escalator steps with yellow safety demarcation strips
+_esc_step = (
+  box(1.02, 0.38, 0.18)
+  | mat("esc_step_metal", color=(0.36, 0.39, 0.42), metallic=0.72, roughness=0.36)
+)
+esc_steps = inst(
+  _esc_step,
+  at=[(_esc_x, 3.05 + i * 0.36, PLINTH_H - 0.09 - i * 0.19) for i in range(13)],
+  group="interior",
+  name="esc_step"
+)
+
+# ==============================================================================
+# 5. SIGNAGE, LIGHTBOXES, WALL BOARDS & SECURITY CAMERA (全套北京地铁标识系统)
+# ==============================================================================
+# --- 5A. Main Front Roof Lightbox ("地铁北邵洼站") ---
+_rs_w = 2.96
+_rs_h = 0.72
+_rs_d = 0.24
+_rs_z = H_ROOF_TOP + PARAPET_H + 0.08  # Z = 4.08
+_rs_y = -0.08
+
+roof_sign_post_l = (
+  box(0.08, 0.10, 0.16)
+  | align_z0(H_ROOF_TOP + PARAPET_H - 0.04)
+  | move(-1.05, _rs_y, 0)
+  | mat("mullion_dark", color=(0.15, 0.17, 0.20), metallic=0.6, roughness=0.4)
+  | group("signage")
+)
+roof_sign_post_r = (
+  box(0.08, 0.10, 0.16)
+  | align_z0(H_ROOF_TOP + PARAPET_H - 0.04)
+  | move(1.05, _rs_y, 0)
+  | mat("mullion_dark", color=(0.15, 0.17, 0.20), metallic=0.6, roughness=0.4)
+  | group("signage")
+)
+roof_sign_frame = (
+  box(_rs_w + 0.08, _rs_d, _rs_h + 0.08)
+  | align_z0(_rs_z - 0.04)
+  | move(0.0, _rs_y, 0)
+  | mat("aluminum_canopy", color=(0.80, 0.82, 0.85), metallic=0.65, roughness=0.28)
+  | group("signage")
+)
+roof_sign_face = (
+  box(_rs_w, _rs_d + 0.02, _rs_h)
+  | align_z0(_rs_z)
+  | move(0.0, _rs_y, 0)
+  | mat("subway_blue", color=(0.08, 0.36, 0.72), emissive=(0.04, 0.16, 0.34), roughness=0.28)
+  | decal_anchor("roof_sign_front", size=(_rs_w, _rs_h, 0.04), at=(0.0, _rs_y - _rs_d * 0.5 - 0.01, _rs_z + _rs_h * 0.5), normal=(0, -1, 0), up=(0, 0, 1))
+  | group("signage")
+)
+# 3D White Beijing Subway Circular Emblem on left of front roof sign
+roof_sign_logo = (
+  subway_logo(r=0.24, depth=0.03)
+  | move(-1.08, _rs_y - _rs_d * 0.5 - 0.025, _rs_z + _rs_h * 0.5)
+  | mat("sign_white", color=(0.97, 0.98, 1.0), emissive=(0.40, 0.44, 0.48), roughness=0.22)
+  | group("signage")
+)
+# Crisp 3D Lettering on front roof lightbox ("BEISHAOWA" + subtle top accent bar)
+roof_sign_title = (
+  text3d("BEISHAOWA", height=0.25, depth=0.028)
+  | rot(90, 0, 0)
+  | move(0.28, _rs_y - _rs_d * 0.5 - 0.024, _rs_z + _rs_h * 0.58)
+  | mat("sign_white", color=(0.98, 0.99, 1.0), emissive=(0.40, 0.44, 0.48), roughness=0.22)
+  | group("signage")
+)
+roof_sign_sub = (
+  text3d("SUBWAY  EXIT C", height=0.11, depth=0.022)
+  | rot(90, 0, 0)
+  | move(0.28, _rs_y - _rs_d * 0.5 - 0.022, _rs_z + _rs_h * 0.24)
+  | mat("sign_white", color=(0.92, 0.95, 1.0), emissive=(0.30, 0.34, 0.40), roughness=0.25)
+  | group("signage")
+)
+
+# --- 5B. Secondary Side-Facing Roof Lightbox (visible further back on the right in photo!) ---
+_rs2_y = 8.80
+_rs2_x = 1.95
+roof_sign2_post_a = (
+  box(0.10, 0.08, 0.22)
+  | align_z0(H_ROOF_TOP)
+  | move(_rs2_x, _rs2_y - 0.72, 0)
+  | mat("mullion_dark", color=(0.15, 0.17, 0.20), metallic=0.6, roughness=0.4)
+  | group("signage")
+)
+roof_sign2_post_b = (
+  box(0.10, 0.08, 0.22)
+  | align_z0(H_ROOF_TOP)
+  | move(_rs2_x, _rs2_y + 0.72, 0)
+  | mat("mullion_dark", color=(0.15, 0.17, 0.20), metallic=0.6, roughness=0.4)
+  | group("signage")
+)
+roof_sign2_frame = (
+  box(0.24, 2.26, 0.76)
+  | align_z0(H_ROOF_TOP + 0.18)
+  | move(_rs2_x, _rs2_y, 0)
+  | mat("aluminum_canopy", color=(0.80, 0.82, 0.85), metallic=0.65, roughness=0.28)
+  | group("signage")
+)
+roof_sign2_face = (
+  box(0.26, 2.18, 0.68)
+  | align_z0(H_ROOF_TOP + 0.22)
+  | move(_rs2_x, _rs2_y, 0)
+  | mat("subway_blue", color=(0.08, 0.36, 0.72), emissive=(0.04, 0.16, 0.34), roughness=0.28)
+  | group("signage")
+)
+roof_sign2_logo = (
+  subway_logo(r=0.22, depth=0.03)
+  | rot(0, 0, -90)
+  | move(_rs2_x + 0.145, _rs2_y - 0.68, H_ROOF_TOP + 0.56)
+  | mat("sign_white", color=(0.97, 0.98, 1.0), emissive=(0.38, 0.42, 0.46), roughness=0.22)
+  | group("signage")
+)
+roof_sign2_text = (
+  text3d("BEISHAOWA", height=0.18, depth=0.024)
+  | rot(90, 0, 90)
+  | move(_rs2_x + 0.145, _rs2_y + 0.24, H_ROOF_TOP + 0.56)
+  | mat("sign_white", color=(0.97, 0.98, 1.0), emissive=(0.38, 0.42, 0.46), roughness=0.22)
+  | group("signage")
+)
+
+# --- 5C. Inner Entrance Lintel Signboard (门楣灯箱 + 昌平线粉红标志) ---
+_ls_w = 2.68
+_ls_h = 0.42
+_ls_z = PLINTH_H + H_OPEN + 0.10  # Z = 3.02
+_ls_y = 0.08
+
+lintel_sign_frame = (
+  box(_ls_w + 0.06, 0.08, _ls_h + 0.06)
+  | align_z0(_ls_z - 0.03)
+  | move(0.0, _ls_y, 0)
+  | mat("aluminum_canopy", color=(0.82, 0.84, 0.86), metallic=0.70, roughness=0.25)
+  | group("signage")
+)
+lintel_sign_face = (
+  box(_ls_w, 0.09, _ls_h)
+  | align_z0(_ls_z)
+  | move(0.0, _ls_y, 0)
+  | mat("subway_navy", color=(0.08, 0.24, 0.46), emissive=(0.02, 0.08, 0.18), roughness=0.30)
+  | decal_anchor("lintel_sign", size=(_ls_w, _ls_h, 0.02), at=(0.0, _ls_y - 0.05, _ls_z + _ls_h * 0.5), normal=(0, -1, 0), up=(0, 0, 1))
+  | group("signage")
+)
+lintel_sign_logo = (
+  subway_logo(r=0.11, depth=0.02)
+  | move(-0.68, _ls_y - 0.048, _ls_z + _ls_h * 0.5)
+  | mat("sign_white", color=(0.97, 0.98, 1.0), emissive=(0.3, 0.3, 0.35), roughness=0.25)
+  | group("signage")
+)
+# Crisp 3D English subtitle "BEISHAOWA" cleanly proud of lintel sign face
+lintel_sign_text = (
+  text3d("BEISHAOWA", height=0.125, depth=0.024)
+  | rot(90, 0, 0)
+  | move(-0.04, _ls_y - 0.056, _ls_z + 0.21)
+  | mat("sign_white", color=(0.98, 0.99, 1.0), emissive=(0.40, 0.44, 0.48), roughness=0.22)
+  | group("signage")
+)
+# Changping Line Official Pink/Magenta Badge on right of lintel sign!
+lintel_line_badge = (
+  box(0.32, 0.024, 0.16)
+  | move(0.68, _ls_y - 0.048, _ls_z + _ls_h * 0.5)
+  | mat("changping_pink", color=(0.85, 0.36, 0.59), emissive=(0.25, 0.08, 0.16), roughness=0.30)
+  | group("signage")
+)
+
+# --- 5D. Red 'X' Escalator Status LED Indicator under lintel ---
+esc_status_box = (
+  box(0.18, 0.14, 0.18)
+  | move(1.18, 0.34, PLINTH_H + H_OPEN - 0.16)
+  | mat("mullion_dark", color=(0.10, 0.11, 0.13), roughness=0.4)
+  | group("signage")
+)
+esc_status_x = (
+  text3d("X", height=0.12, depth=0.02)
+  | rot(90, 0, 0)
+  | move(1.18, 0.265, PLINTH_H + H_OPEN - 0.16)
+  | mat("led_red", color=(0.98, 0.16, 0.14), emissive=(0.95, 0.10, 0.08), roughness=0.2)
+  | group("signage")
+)
+
+# --- 5E. Hanging Dome Security Camera (front right under canopy!) ---
+cam_pole = (
+  cyl(0.018, 0.62, segs=12, axis=z)
+  | align_z0(H_ROOF_BOT - 0.64)
+  | move(2.14, -0.32, 0)
+  | mat("cam_white", color=(0.92, 0.93, 0.94), roughness=0.35, metallic=0.2)
+  | group("signage")
+)
+cam_housing = (
+  cyl(0.085, 0.07, segs=20, axis=z)
+  | align_z0(H_ROOF_BOT - 0.68)
+  | move(2.14, -0.32, 0)
+  | mat("cam_white", color=(0.92, 0.93, 0.94), roughness=0.30, metallic=0.15)
+  | group("signage")
+)
+cam_dome = (
+  sphere(0.072, segs=20, rings=12)
+  | move(2.14, -0.32, H_ROOF_BOT - 0.70)
+  | mat("cam_glass", color=(0.08, 0.09, 0.12), roughness=0.10, metallic=0.25)
+  | group("signage")
+)
+
+# --- 5F. Left Pier Signage: Iconic Navy Blue "C" Exit Board + White Timetable ---
+_lp_x = -(OPEN_W * 0.5 + PIER_W * 0.5)  # -2.67m
+sign_c_board = (
+  box(0.54, 0.04, 0.76)
+  | align_z0(1.96)
+  | move(_lp_x, -0.01, 0)
+  | mat("subway_navy", color=(0.08, 0.24, 0.48), roughness=0.32)
+  | group("signage")
+)
+sign_c_letter = (
+  text3d("C", height=0.42, depth=0.03)
+  | rot(90, 0, 0)
+  | move(_lp_x, -0.042, 2.34)
+  | mat("sign_white", color=(0.98, 0.99, 1.0), emissive=(0.35, 0.38, 0.42), roughness=0.22)
+  | group("signage")
+)
+sign_c_info = (
+  box(0.54, 0.03, 0.72)
+  | align_z0(1.18)
+  | move(_lp_x, -0.005, 0)
+  | mat("board_white", color=(0.94, 0.95, 0.96), roughness=0.45)
+  | group("signage")
+)
+
+# --- 5G. Right Pier Signage Cluster (neatly aligned within pier X=[2.24..3.10]) ---
+_rp_x = (OPEN_W * 0.5 + PIER_W * 0.5)  # +2.67m
+
+# Top: Prohibited Items Safety Board (red header + white body + 6 red icon circles)
+sign_prohibit_body = (
+  box(0.42, 0.03, 0.68)
+  | align_z0(2.18)
+  | move(_rp_x - 0.14, -0.005, 0)
+  | mat("board_white", color=(0.95, 0.95, 0.96), roughness=0.42)
+  | group("signage")
+)
+sign_prohibit_header = (
+  box(0.42, 0.032, 0.14)
+  | align_z0(2.862)
+  | move(_rp_x - 0.14, -0.006, 0)
+  | mat("sign_red", color=(0.78, 0.14, 0.16), roughness=0.35)
+  | group("signage")
+)
+_prohibit_icon = (
+  cyl(0.046, 0.012, segs=16, axis=y)
+  | mat("sign_red", color=(0.78, 0.14, 0.16), roughness=0.35)
+)
+sign_prohibit_icons = inst(
+  _prohibit_icon,
+  at=[(_rp_x - 0.14 + dx, -0.026, 2.36) for dx in [-0.11, 0.0, 0.11]] + [(_rp_x - 0.14 + dx, -0.026, 2.60) for dx in [-0.11, 0.0, 0.11]],
+  group="signage",
+  name="prohibit_icon"
+)
+
+# Middle-left of right pier: Station Surroundings Guide Map Board
+sign_map_board = (
+  box(0.42, 0.03, 0.62)
+  | align_z0(1.36)
+  | move(_rp_x - 0.14, -0.005, 0)
+  | mat("board_white", color=(0.93, 0.94, 0.96), roughness=0.42)
+  | group("signage")
+)
+sign_map_header = (
+  box(0.42, 0.032, 0.09)
+  | align_z0(1.982)
+  | move(_rp_x - 0.14, -0.006, 0)
+  | mat("subway_blue", color=(0.08, 0.36, 0.72), roughness=0.35)
+  | group("signage")
+)
+
+# Right side of right pier: Blue Wheelchair Accessibility Sign + 4-Icon Safety Board (flush inside pier!)
+sign_accessible = (
+  box(0.24, 0.03, 0.32)
+  | align_z0(1.66)
+  | move(_rp_x + 0.24, -0.005, 0)
+  | mat("subway_blue", color=(0.12, 0.44, 0.78), roughness=0.32)
+  | group("signage")
+)
+sign_safety4 = (
+  box(0.24, 0.03, 0.42)
+  | align_z0(1.14)
+  | move(_rp_x + 0.24, -0.005, 0)
+  | mat("subway_blue", color=(0.10, 0.38, 0.74), roughness=0.32)
+  | group("signage")
+)
+
+# Exterior blue notice board on right glass curtain wall (bay 2, visible in photo!)
+glass_notice_r = (
+  box(0.03, 0.58, 0.78)
+  | align_z0(0.88)
+  | move(_cw_x + 0.03, 2.90, 0)
+  | mat("subway_blue", color=(0.10, 0.34, 0.68), roughness=0.35)
+  | group("signage")
+)
+
+# Inner left wall blue station notice board
+inner_notice_l = (
+  box(0.03, 0.78, 0.68)
+  | align_z0(1.42)
+  | move(-(OPEN_W * 0.5 - 0.08), 1.48, 0)
+  | mat("subway_blue", color=(0.10, 0.34, 0.68), roughness=0.35)
+  | group("signage")
+)
+
+# ==============================================================================
+# 6. AUTUMN GINKGO TREE & CONTEXT LANDSCAPE (右侧金黄银杏树，可独立分组开关)
+# ==============================================================================
+# Iconic Golden Autumn Ginkgo Tree framed cleanly to the right without blocking pier signage
+_gx = 5.65
+_gy = -0.85
+
+ginkgo_trunk = (
+  cone(0.23, 0.13, 3.95, segs=16)
+  | align_z0(0.0)
+  | move(_gx, _gy, 0)
+  | mat("bark_brown", color=(0.34, 0.28, 0.22), roughness=0.92)
+  | group("landscape/ginkgo")
+)
+ginkgo_branch_a = (
+  cone(0.10, 0.045, 2.30, segs=10)
+  | rot(24, -26, 0)
+  | move(_gx - 0.55, _gy - 0.35, 3.90)
+  | mat("bark_brown", color=(0.34, 0.28, 0.22), roughness=0.92)
+  | group("landscape/ginkgo")
+)
+ginkgo_branch_b = (
+  cone(0.095, 0.045, 2.15, segs=10)
+  | rot(-20, 26, 0)
+  | move(_gx + 0.45, _gy + 0.35, 3.95)
+  | mat("bark_brown", color=(0.34, 0.28, 0.22), roughness=0.92)
+  | group("landscape/ginkgo")
+)
+ginkgo_branch_c = (
+  cone(0.085, 0.04, 1.90, segs=10)
+  | rot(-16, -20, 0)
+  | move(_gx - 0.28, _gy + 0.40, 4.15)
+  | mat("bark_brown", color=(0.34, 0.28, 0.22), roughness=0.92)
+  | group("landscape/ginkgo")
+)
+
+# Airy, multi-layered golden ginkgo foliage clusters (bright gold + warm amber)
+_leaf_gold_bright = (
+  icosphere(0.68, subdiv=2)
+  | scale(1.18, 1.12, 0.72)
+  | mat("ginkgo_gold", color=(0.95, 0.76, 0.12), roughness=0.72)
+)
+_leaf_gold_warm = (
+  icosphere(0.62, subdiv=2)
+  | scale(1.22, 1.06, 0.70)
+  | mat("ginkgo_amber", color=(0.86, 0.62, 0.08), roughness=0.75)
+)
+ginkgo_foliage_bright = inst(
+  _leaf_gold_bright,
+  at=[
+    (_gx, _gy, 5.65),
+    (_gx - 0.85, _gy - 0.50, 4.75),
+    (_gx + 0.70, _gy + 0.45, 5.00),
+    (_gx - 0.40, _gy + 0.65, 5.30),
+    (_gx + 0.30, _gy - 0.65, 5.15),
+    (_gx - 0.15, _gy + 0.05, 6.15),
+  ],
+  scale=[
+    (1.12, 1.08, 0.88),
+    (0.92, 0.90, 0.78),
+    (0.98, 0.95, 0.80),
+    (0.86, 0.86, 0.76),
+    (0.84, 0.84, 0.74),
+    (0.80, 0.82, 0.78),
+  ],
+  group="landscape/ginkgo",
+  name="ginkgo_canopy_bright"
+)
+ginkgo_foliage_warm = inst(
+  _leaf_gold_warm,
+  at=[
+    (_gx + 0.65, _gy - 0.45, 4.55),
+    (_gx - 0.60, _gy + 0.25, 4.45),
+    (_gx + 0.25, _gy + 0.85, 4.60),
+    (_gx - 0.20, _gy - 0.70, 5.75),
+    (_gx + 0.55, _gy + 0.10, 5.70),
+  ],
+  scale=[
+    (0.90, 0.88, 0.75),
+    (0.84, 0.86, 0.72),
+    (0.85, 0.84, 0.74),
+    (0.88, 0.86, 0.78),
+    (0.82, 0.84, 0.76),
+  ],
+  group="landscape/ginkgo",
+  name="ginkgo_canopy_warm"
+)
+
+# Granite tree planter curb around ginkgo trunk
+ginkgo_planter = (
+  box(1.40, 1.40, 0.10)
+  | align_z0(0.0)
+  | move(_gx, _gy, 0)
+  | cut(box(1.16, 1.16, 0.16), at=(_gx, _gy, 0.06))
+  | mat("granite_light", color=(0.68, 0.70, 0.72), roughness=0.75)
+  | group("landscape/ginkgo")
+)
