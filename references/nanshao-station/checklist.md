@@ -1,6 +1,8 @@
 # 南邵站实景建模核对表
 
-2026-12-15 · 对照 [分流模拟几何配置](../../01_分流模拟/src/data/nanshaoConfig.ts)、[车站构建代码](../../01_分流模拟/src/scene/StationBuilder.ts) 和 [客流路径](../../01_分流模拟/src/scene/CrowdSimulation.ts)。资料编号见 [资料索引](资料索引.html)。
+2026-12-15 · 对照 [南邵站几何配置](../../nanshao-walkthrough/src/data/nanshaoConfig.ts)、[车站场景代码](../../nanshao-walkthrough/src/real/station.ts) 与 [地面环境代码](../../nanshao-walkthrough/src/real/exterior.ts)。资料编号见 [资料索引](index.html)。
+
+> **资料来源声明**：本核对表所引用的全部照片、站点信息、工程论文、视频与应急规范文件均来自公开网络渠道，不包含任何涉密或非公开竣工图纸。代码中使用的几何尺寸均为基于公开信息推算的参数化建模数值，仅供 3D 可视化展示与学习交流使用。
 
 ## 首轮改模建议
 
